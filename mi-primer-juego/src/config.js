@@ -83,6 +83,14 @@ export const DIALOGO = {
   tamano: 21,
 };
 
+// ---- Burbujas de pensamiento ----------------------------------------
+export const BURBUJAS = {
+  primera: 2500,       // ms caminando antes de la primera burbuja
+  minimo: 7000,        // tiempo entre burbujas (ms de caminata)
+  maximo: 11000,
+  duracion: 4200,      // cuánto se queda cada burbuja (ms)
+};
+
 // ---- Audio ----------------------------------------------------------
 // Pon los archivos mp3 en assets/audio/ con estos nombres exactos
 // (en GitHub Pages las mayúsculas importan). Si un archivo no existe,
@@ -117,12 +125,13 @@ export const CAJA_MUSICAL = {
 // ---- Colores --------------------------------------------------------
 export const PALETA = {
   claro: {
-    cielo: [[0, '#12384a'], [0.5, '#2c7a82'], [0.85, '#9fcf9c'], [1, '#e9d98e']],
-    lejos: { copaArriba: '#4aa6a0', copaAbajo: '#3a8f8c', tronco: '#357f80', niebla: '#bfe8d0' },
-    medio: { copaArriba: '#2c8872', copaAbajo: '#1f6b5f', tronco: '#1c5a58', niebla: '#8fd6b8' },
-    cerca: { copaArriba: '#15564a', copaAbajo: '#0d3e3e', tronco: '#0b2f33', niebla: '#5fb89c' },
-    suelo: { brillo: '#a6efc0', cesped: '#4fb88a', tierra: '#235347', profundo: '#0e2c30', chispa: '#ffe9a0' },
-    rama: { madera: '#5a4533', musgo: '#62cfa0' },
+    // Colores más cálidos y vivos. Lo lejano es claro y neblinoso; lo cercano, más oscuro y saturado.
+    cielo: [[0, '#4fb3c8'], [0.45, '#8fd9b8'], [0.8, '#d9f0a8'], [1, '#ffe49a']],
+    lejos: { copaArriba: '#a6e3c8', copaAbajo: '#7fcfb0', tronco: '#6fbfa8', niebla: '#f0f8d2' },
+    medio: { copaArriba: '#5fc98a', copaAbajo: '#3fa97a', tronco: '#3a8f78', niebla: '#c8eeb4' },
+    cerca: { copaArriba: '#2f9a5e', copaAbajo: '#1d7550', tronco: '#17604a', niebla: '#8fd79c' },
+    suelo: { brillo: '#d6ff9e', cesped: '#6fcf6a', tierra: '#6b5a3e', profundo: '#2f3a2c', chispa: '#fff2b0' },
+    rama: { madera: '#8a6540', musgo: '#8be07a' },
   },
   oscuro: {
     cielo: [[0, '#070a1f'], [0.55, '#171447'], [1, '#3a2b6e']],

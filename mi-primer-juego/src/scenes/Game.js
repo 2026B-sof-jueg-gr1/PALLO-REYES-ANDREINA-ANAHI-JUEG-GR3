@@ -12,6 +12,7 @@ import { Musica } from '../systems/Musica.js';
 import { Fondo } from '../systems/Fondo.js';
 import { Oscuridad } from '../systems/Oscuridad.js';
 import { Motas } from '../systems/Motas.js';
+import { Burbujas } from '../systems/Burbujas.js';
 import { grupoFijo, contrarrestarZoom } from '../systems/Pantalla.js';
 import { crearPlataforma } from '../art/textures.js';
 
@@ -77,6 +78,7 @@ export class GameScene extends Phaser.Scene {
 
     this.crearPlataformas();
     this.crearDecorados();
+    this.crearPlantas();
     this.crearPuntosSeguros();
     this.crearUmbral();
     this.crearRecuerdos();
@@ -96,6 +98,8 @@ export class GameScene extends Phaser.Scene {
     // ----- ambiente -----
     this.oscuridad = new Oscuridad(this);
     this.motas = new Motas(this);
+    this.burbujas = new Burbujas(this);
+    this.puntero = { claro: 0, oscuro: 0, pista: 0 };   // qué pensamiento toca de cada grupo
     this.tinteSereno = this.add
       .rectangle(ancho / 2, alto / 2, ancho * 3, alto * 3, LUZ.colorSereno)
       .setAlpha(0)
@@ -185,6 +189,42 @@ export class GameScene extends Phaser.Scene {
     }
   }
 
+  // Plantas a distintas profundidades: unas detrás de Sylva (pequeñas, atenuadas)
+  // y otras delante (grandes, sobre el pasto). Así el suelo tiene volumen.
+  crearPlantas() {
+    let semilla = 19;
+    const azar = () => {
+      semilla = (semilla * 16807) % 2147483647;
+      return semilla / 2147483647;
+    };
+    // Una planta solo se coloca si cabe ENTERA sobre suelo parejo: ni sobre un escalón ni sobre el hueco
+    const cabe = (x, mitad) =>
+      x - mitad > 0 &&
+      x + mitad < MUNDO.ancho &&
+      NIVEL.sueloEn(x - mitad) === NIVEL.sueloEn(x + mitad) &&
+      !(x + mitad > 3500 && x - mitad < 3650) &&
+      Math.abs(x - NIVEL.umbral.x) > mitad + 20;
+    for (let x = 120; x < MUNDO.ancho - 60; x += 110 + azar() * 170) {
+      const oscuro = x >= MUNDO.zonaOscuraDesde;
+      const piso = NIVEL.sueloEn(x);
+      const clave = azar() > 0.35 ? `helecho_${oscuro ? 'oscuro' : 'claro'}` : (oscuro ? `helecho_oscuro` : 'arbusto');
+      const ancho = clave === 'arbusto' ? 90 : 70;
+      // detrás
+      const escalaAtras = 0.7 + azar() * 0.25;
+      if (cabe(x, (ancho * escalaAtras) / 2)) {
+        this.add.image(x, piso + 2, clave).setOrigin(0.5, 1).setScale(escalaAtras).setAlpha(0.8).setDepth(PROFUNDIDAD.decorado + 0.5);
+      }
+      // delante (más grande y más oscura), solo en algunos lugares
+      const hayDelante = azar() > 0.45;
+      const x2 = x + 40 + azar() * 60;
+      const escalaDelante = 1.05 + azar() * 0.35;
+      if (hayDelante && cabe(x2, (ancho * escalaDelante) / 2)) {
+        this.add.image(x2, NIVEL.sueloEn(x2) + 14, clave).setOrigin(0.5, 1).setScale(escalaDelante)
+          .setTint(0xb8c8b8).setDepth(PROFUNDIDAD.sylva + 1);
+      }
+    }
+  }
+
   crearPuntosSeguros() {
     for (const p of NIVEL.puntosSeguros) {
       this.add.image(p.x, NIVEL.sueloEn(p.x) + 2, 'punto_seguro').setOrigin(0.5, 1).setDepth(PROFUNDIDAD.puntoSeguro).setAlpha(0.8);
@@ -217,7 +257,7 @@ export class GameScene extends Phaser.Scene {
       const tipoBrillo = def.tipo === 'feliz' ? 'glow_dorado' : def.tipo === 'triste' ? 'glow_violeta' : 'glow_blanco';
       const oculto = def.disponibleDesde === 'caja';
       const glow = this.add.image(def.x, def.y, tipoBrillo).setDepth(PROFUNDIDAD.recuerdo).setBlendMode('ADD').setVisible(!oculto);
-      const icono = this.add.image(def.x, def.y, `ic_${def.icono}`).setDepth(PROFUNDIDAD.recuerdo + 1).setVisible(!oculto);
+      const icono = this.add.image(def.x, def.y, (def.parte !== undefined ? `ic_pieza${def.parte}` : `ic_${def.icono}`)).setDepth(PROFUNDIDAD.recuerdo + 1).setVisible(!oculto);
 
       this.tweens.add({ targets: [glow, icono], y: def.y - 7, duration: 1700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
       this.tweens.add({ targets: glow, scale: 1.25, alpha: 0.65, duration: 1300, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
@@ -235,6 +275,10 @@ export class GameScene extends Phaser.Scene {
     cuerpo.setSize(18, 40);
     cuerpo.setOffset(7, 8);
     cuerpo.setMaxVelocity(FISICA.velocidad * 2, FISICA.caidaMaxima);
+
+    // sombra bajo los pies
+    this.sombra = this.add.image(this.jugadora.x, this.jugadora.y, 'sombra').setDepth(PROFUNDIDAD.sylva - 1);
+    this.yPisoSombra = this.jugadora.y;
 
     this.physics.add.collider(this.jugadora, this.suelos);
     this.physics.add.collider(this.jugadora, this.barreras);
@@ -271,12 +315,61 @@ export class GameScene extends Phaser.Scene {
 
     this.moverSylva(tiempo, dt, bloqueada);
     this.vigilarCaida();
+    this.actualizarSombra();
+    this.actualizarBurbujas(dt, bloqueada);
     this.actualizarPuntosSeguros();
     this.actualizarRecuerdos(bloqueada);
     this.actualizarPistas();
     this.vigilarUmbral();
     this.actualizarCamara(dt);
     this.actualizarAmbiente(tiempo, dt);
+  }
+
+  // ----- burbujas de pensamiento -----
+  actualizarBurbujas(dt, bloqueada) {
+    const caminando = Math.abs(this.jugadora.body.velocity.x) > 20;
+    const libre = !bloqueada && !this.listoParaFinal;
+    this.burbujas.update(dt, caminando, libre, () => this.elegirPensamiento());
+  }
+
+  siguiente(grupo, lista) {
+    const t = lista[this.puntero[grupo] % lista.length];
+    this.puntero[grupo]++;
+    return t;
+  }
+
+  elegirPensamiento() {
+    const P = HISTORIA.pensamientos;
+    const e = this.estado;
+    const x = this.jugadora.x;
+    const oscuro = x >= MUNDO.zonaOscuraDesde;
+
+    // Cerca de la caja: pensamientos que señalan hacia la pieza que falta
+    if (oscuro && x > 3500 && e.piezas < 3 && !e.caja) {
+      const faltan = this.recuerdos.filter((r) => r.def.tipo === 'pieza' && !r.recogido);
+      if (faltan.length) {
+        const cerca = faltan.reduce((a, b) => (Math.abs(a.def.x - x) < Math.abs(b.def.x - x) ? a : b));
+        const flecha = cerca.def.x > x ? '\u00a0→' : '\u00a0←';
+        return { texto: this.siguiente('pista', P.pista) + flecha, tono: 'triste' };
+      }
+    }
+    if (oscuro) return { texto: this.siguiente('oscuro', P.oscuro), tono: 'triste' };
+
+    // Zona clara: primero las preguntas de siempre; luego lo que ya recogió
+    const lista = [...P.claro];
+    if (e.farol) lista.push(...P.conFarol);
+    if (e.botas) lista.push(...P.conBotas);
+    return { texto: this.siguiente('claro', lista), tono: 'neutro' };
+  }
+
+  // La sombra se queda en el último suelo pisado y se desvanece cuando Sylva salta
+  actualizarSombra() {
+    const j = this.jugadora;
+    if (j.body.blocked.down || j.body.touching.down) this.yPisoSombra = j.body.bottom;
+    const altura = Math.max(0, this.yPisoSombra - j.body.bottom);
+    this.sombra.setPosition(j.x, this.yPisoSombra + 1);
+    this.sombra.setAlpha(Math.max(0.15, 1 - altura / 150));
+    this.sombra.setScale(Math.max(0.5, 1 - altura / 260), 1);
   }
 
   moverSylva(tiempo, dt, bloqueada) {
@@ -433,6 +526,7 @@ export class GameScene extends Phaser.Scene {
         e.piezas++;
         e.partes[def.parte] = true;
         if (e.piezas === 3) this.armarCaja();
+        else this.time.delayedCall(500, () => this.burbujas.pensar(HISTORIA.pensamientos.pieza[e.piezas - 1], 'triste'));
         break;
     }
     this.ui.actualizarContador(e);
@@ -548,6 +642,7 @@ export class GameScene extends Phaser.Scene {
         this.ui.mostrarDialogo(HISTORIA.cajaArmada.paginas, HISTORIA.cajaArmada.tono, () => {
           this.zoomMeta = PANTALLA.zoomCamara;
           this.recogiendo = false;
+          this.time.delayedCall(700, () => this.burbujas.pensar(HISTORIA.pensamientos.nombre, 'neutro'));
           const mascota = this.recuerdos.find((r) => r.def.id === 'mascota');
           if (mascota) {
             mascota.glow.setVisible(true);

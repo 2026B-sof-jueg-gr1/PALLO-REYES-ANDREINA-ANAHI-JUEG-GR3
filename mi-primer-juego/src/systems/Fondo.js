@@ -41,6 +41,24 @@ export class Fondo {
 
     this.niebla = scene.add.tileSprite(cx, alto - 60, ancho, 220, 'niebla').setAlpha(0.35);
 
+    // Primer plano (pasto y hojas oscuras) que pasa por delante de Sylva
+    this.frente = null;
+    if (!estatico) {
+      this.frente = { claro: [], oscuro: [] };
+      const hijosFrente = [];
+      for (const paleta of ['claro', 'oscuro']) {
+        const abajo = scene.add.tileSprite(cx, alto - 75, ancho, 150, `primer_plano_${paleta}`);
+        const arriba = scene.add.tileSprite(cx, 45, ancho, 90, `primer_plano_arriba_${paleta}`);
+        for (const t of [abajo, arriba]) {
+          t.tileScaleX = t.tileScaleY = 1 / RES;
+          if (paleta === 'oscuro') t.setAlpha(0);
+          this.frente[paleta].push(t);
+          hijosFrente.push(t);
+        }
+      }
+      grupoFijo(scene, 22, hijosFrente);   // 22: delante de Sylva (20) y detrás de la oscuridad
+    }
+
     // Todo el fondo va en un grupo pegado a la pantalla, de atrás hacia adelante
     grupoFijo(scene, -30, [this.cieloClaro, this.cieloOscuro, ...porProfundidad.map((o) => o.capa), this.niebla]);
     this.tiempo = 0;
@@ -60,6 +78,16 @@ export class Fondo {
     }
     this.niebla.tilePositionX = camara.scrollX * 0.8 + this.tiempo * 6;
     this.niebla.setAlpha(0.22 + peso * 0.3);
+
+    if (this.frente) {
+      for (const paleta of ['claro', 'oscuro']) {
+        const alfa = paleta === 'claro' ? 1 - peso : peso;
+        for (const t of this.frente[paleta]) {
+          t.setAlpha(alfa);
+          t.tilePositionX = camara.scrollX * 1.35 * RES + 300 * RES;
+        }
+      }
+    }
   }
 
   // Para escenas sin cámara móvil: un fondo fijo con un poco de movimiento

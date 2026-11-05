@@ -94,6 +94,20 @@ export const HISTORIA = {
     },
   },
 
+  // Pensamientos que aparecen en burbujas mientras Sylva camina.
+  // Salen en orden dentro de cada grupo, para que las primeras preguntas sean las de siempre.
+  pensamientos: {
+    claro: ['¿Quién soy?', '¿Qué hago aquí?', '¿Por qué conozco este lugar?', '¿Adónde lleva este sendero?'],
+    conFarol: ['Esta luz es tibia. Ya la había sostenido.'],
+    conBotas: ['Alguien corría por aquí, y no era la primera vez.'],
+    oscuro: ['Aquí el silencio pesa.', '¿Quién dejó todo esto?', '¿Por qué me duele recordar?'],
+    // Pistas cerca de la caja musical: la flecha apunta hacia la pieza que falta
+    pista: ['♪ Una melodía… ¿de dónde viene?', '♪ Algo suena, muy bajito.', '♪ Faltan notas. ¿Dónde están?'],
+    // Al recoger cada pieza (la primera y la segunda)
+    pieza: ['Una nota… «SY»', 'Otra más… «L»'],
+    nombre: '¿Sylva…? Sí. Sylva.',
+  },
+
   // Partes del nombre que revela cada pieza de la caja musical
   nombrePartes: ['SY', 'L', 'VA'],
 
