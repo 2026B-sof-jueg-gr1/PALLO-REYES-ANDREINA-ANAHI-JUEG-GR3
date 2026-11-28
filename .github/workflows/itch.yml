@@ -1,0 +1,30 @@
+name: Publicar en itch.io
+
+# Cada push a main sube el juego a itch.io con Butler (la herramienta oficial de itch).
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  itch:
+    if: ${{ vars.ITCH_USER != '' && vars.ITCH_GAME != '' }}
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar el repositorio
+        uses: actions/checkout@v4
+
+      - name: Verificar que el juego tenga index.html
+        run: test -f mi-primer-juego/index.html
+
+      - name: Subir el juego a itch.io con Butler
+        uses: manleydev/butler-publish-itchio-action@master
+        env:
+          BUTLER_CREDENTIALS: ${{ secrets.BUTLER_API_KEY }}
+          CHANNEL: html5
+          ITCH_GAME: ${{ vars.ITCH_GAME }}
+          ITCH_USER: ${{ vars.ITCH_USER }}
+          PACKAGE: mi-primer-juego

@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sylva · un bosque que recuerda</title>
+  <meta name="description" content="Sylva es un juego 2D de plataformas y memoria. Despiertas en un bosque que olvida y debes vivir los recuerdos de quienes lo recorrieron para descubrir quién eres.">
+  <meta property="og:title" content="Sylva · un bosque que recuerda">
+  <meta property="og:description" content="Un bosque que olvida. Una guardiana sin nombre. Recuerdos que se pueden vivir.">
+  <meta property="og:image" content="landing/img/bosque-claro.jpg">
+  <meta name="theme-color" content="#070a1f">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23070a1f'/%3E%3Cpath d='M32 10 L46 38 H18 Z M32 24 L50 50 H14 Z' fill='%233fa97a'/%3E%3Ccircle cx='46' cy='16' r='5' fill='%23ffe49a'/%3E%3C/svg%3E">
+
+  <style>
+    :root {
+      --noche: #070a1f;
+      --panel: #0b1620;
+      --verde: #3fa97a;
+      --aqua: #bfe9e0;
+      --dorado: #ffe49a;
+      --dorado2: #f6c85f;
+      --violeta: #9a8cf0;
+      --crema: #f4f1e6;
+      --tinta: #3b2a1f;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--noche);
+      color: var(--crema);
+      font-family: Georgia, "Times New Roman", serif;
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+    a { color: var(--dorado); }
+    h1, h2, h3 { font-weight: normal; line-height: 1.15; margin: 0 0 .5em; }
+    h2 { font-size: clamp(1.8rem, 4vw, 2.6rem); color: var(--dorado); text-align: center; }
+    h2 small { display: block; font-size: .95rem; font-style: italic; color: var(--aqua); letter-spacing: .08em; margin-bottom: .4rem; }
+    .vacio { display: none !important; }
+
+    /* ---------- HÉROE ---------- */
+    .heroe {
+      position: relative; min-height: 100vh; min-height: 100svh;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: clamp(4rem, 9vh, 5.5rem) 1.2rem clamp(4.4rem, 10vh, 6rem); overflow: hidden;
+      background: linear-gradient(180deg, #070a1f 0%, #171447 38%, #1d4a6a 70%, #3a7a78 100%);
+    }
+    #luciernagas, #bosque { position: absolute; inset: 0; width: 100%; height: 100%; }
+    #bosque { pointer-events: none; }
+    .heroe .contenido { position: relative; z-index: 2; max-width: 780px; }
+    .sello { letter-spacing: .35em; text-transform: uppercase; font-size: .8rem; color: var(--aqua); opacity: .85; margin-bottom: 1rem; }
+    .titulo {
+      font-size: clamp(3.2rem, min(13vw, 17vh), 7.2rem); letter-spacing: .08em; margin: 0;
+      color: var(--crema);
+      text-shadow: 0 0 18px rgba(255,228,154,.55), 0 0 60px rgba(63,169,122,.55);
+      animation: respira 6s ease-in-out infinite;
+    }
+    .lema { font-style: italic; font-size: clamp(1.05rem, min(3vw, 3.4vh), 1.5rem); color: var(--aqua); margin: .1rem 0 clamp(.6rem, 2vh, 1.1rem); }
+    .logline {
+      font-size: clamp(.95rem, min(2.2vw, 2.4vh), 1.12rem); max-width: 640px; margin: 0 auto clamp(1rem, 3vh, 1.6rem);
+      background: rgba(7,10,31,.55); border: 1px solid rgba(191,233,224,.25);
+      border-radius: 14px; padding: 1.1rem 1.4rem; backdrop-filter: blur(3px);
+    }
+    .logline b { color: var(--dorado); font-weight: normal; }
+
+    .btn-jugar {
+      display: inline-block; text-decoration: none; cursor: pointer;
+      font-family: inherit; font-size: clamp(1.3rem, min(5vw, 4.4vh), 2rem); letter-spacing: .25em;
+      padding: .85rem 3rem .85rem 3.3rem; border-radius: 999px; border: 2px solid #fff3c4;
+      color: #2a1d0a; background: linear-gradient(180deg, #fff0b0, var(--dorado2));
+      box-shadow: 0 0 0 0 rgba(255,228,154,.7), 0 10px 40px rgba(246,200,95,.45);
+      animation: pulso 2.4s ease-out infinite;
+      transition: transform .2s;
+    }
+    .btn-jugar:hover, .btn-jugar:focus-visible { transform: scale(1.06) translateY(-2px); outline: none; }
+    .btn-jugar::before { content: "▶"; margin-right: .9rem; font-size: .8em; }
+    .secundarios { margin-top: 1.1rem; display: flex; gap: .8rem; justify-content: center; flex-wrap: wrap; }
+    .btn-sec {
+      text-decoration: none; color: var(--crema); border: 1px solid rgba(244,241,230,.45);
+      padding: .55rem 1.2rem; border-radius: 999px; font-size: .95rem; background: rgba(7,10,31,.4);
+    }
+    .btn-sec:hover { border-color: var(--dorado); color: var(--dorado); }
+    .nota { font-size: .85rem; color: var(--aqua); opacity: .8; margin-top: 1rem; }
+    .bajar { position: absolute; bottom: 1rem; left: 50%; transform: translateX(-50%); z-index: 3; color: var(--crema); text-decoration: none; text-align: center; font-size: .9rem; letter-spacing: .12em; text-shadow: 0 0 10px #000; animation: flota 2s ease-in-out infinite; }
+    .bajar span { display: block; font-size: 1.8rem; line-height: 1; margin-top: .1rem; }
+
+    /* barra de navegación fija + progreso de lectura */
+    .nav { position: fixed; top: 0; left: 0; right: 0; z-index: 40; display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+      padding: .6rem 1.4rem; background: rgba(7,10,31,.55); backdrop-filter: blur(8px); border-bottom: 1px solid rgba(191,233,224,.15); transition: background .3s; }
+    .nav.solido { background: rgba(7,10,31,.92); }
+    .nav .marca { font-size: 1.2rem; letter-spacing: .25em; color: var(--crema); text-decoration: none; }
+    .nav ul { list-style: none; display: flex; gap: 1.3rem; margin: 0; padding: 0; flex-wrap: wrap; justify-content: center; }
+    .nav li a { color: var(--aqua); text-decoration: none; font-size: .92rem; padding: .2rem 0; border-bottom: 1px solid transparent; }
+    .nav li a:hover { color: var(--dorado); border-color: var(--dorado); }
+    .nav .jugar-mini { text-decoration: none; background: var(--dorado2); color: #2a1d0a; padding: .3rem 1.1rem; border-radius: 999px; font-size: .9rem; letter-spacing: .12em; }
+    #progreso { position: fixed; top: 0; left: 0; height: 3px; width: 0; z-index: 41; background: linear-gradient(90deg, var(--verde), var(--dorado)); }
+    section { scroll-margin-top: 70px; }
+    @media (max-width: 820px) { .nav ul { display: none; } }
+    /* pantallas bajas (laptops, móviles apaisados): se compacta para que todo el héroe quepa */
+    @media (max-height: 720px) {
+      .sello { margin-bottom: .5rem; font-size: .72rem; }
+      .logline { padding: .8rem 1.1rem; }
+      .nota { display: none; }
+      .secundarios { margin-top: .7rem; }
+      .bajar { font-size: .8rem; bottom: .4rem; } .bajar span { font-size: 1.4rem; }
+    }
+    @media (max-height: 540px) { .logline { display: none; } .btn-sec { display: none; } }
+    /* móviles estrechos */
+    @media (max-width: 480px) {
+      .nav { padding: .5rem .8rem; } .nav .marca { font-size: 1rem; letter-spacing: .18em; }
+      .nav .jugar-mini { padding: .3rem .8rem; font-size: .8rem; }
+      .sello { letter-spacing: .2em; font-size: .68rem; }
+      .btn-jugar { padding: .7rem 1.8rem .7rem 2rem; letter-spacing: .18em; }
+      .nota { font-size: .78rem; }
+    }
+    /* pantallas muy grandes: el contenido no se queda pequeño */
+    @media (min-width: 1700px) and (min-height: 900px) {
+      .heroe .contenido { max-width: 900px; } .logline { max-width: 740px; font-size: 1.25rem; }
+      .sello { font-size: .95rem; } .nota { font-size: .95rem; } .btn-sec { font-size: 1.05rem; }
+    }
+
+    @keyframes pulso { 0% { box-shadow: 0 0 0 0 rgba(255,228,154,.7), 0 10px 40px rgba(246,200,95,.45); } 70%,100% { box-shadow: 0 0 0 28px rgba(255,228,154,0), 0 10px 40px rgba(246,200,95,.45); } }
+    @keyframes respira { 0%,100% { text-shadow: 0 0 18px rgba(255,228,154,.45), 0 0 60px rgba(63,169,122,.45); } 50% { text-shadow: 0 0 28px rgba(255,228,154,.8), 0 0 90px rgba(63,169,122,.7); } }
+    @keyframes flota { 0%,100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, 8px); } }
+
+    /* ---------- SECCIONES ---------- */
+    main { background: linear-gradient(180deg, #3a7a78 0, #0e2a30 220px, var(--noche) 900px); }
+    section { padding: 4.5rem 1.2rem; max-width: 1080px; margin: 0 auto; }
+    .aparece { opacity: 0; transform: translateY(26px); transition: opacity .8s ease, transform .8s ease; }
+    .aparece.visible { opacity: 1; transform: none; }
+
+    .tarjetas { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.2rem; margin-top: 2.2rem; }
+    .tarjeta {
+      background: linear-gradient(160deg, rgba(31,122,128,.28), rgba(11,22,32,.85));
+      border: 1px solid rgba(191,233,224,.22); border-radius: 16px; padding: 1.4rem 1.4rem 1.2rem;
+      transition: transform .25s, border-color .25s, box-shadow .25s;
+    }
+    .tarjeta:hover { transform: translateY(-5px); border-color: var(--dorado); box-shadow: 0 8px 30px rgba(255,228,154,.12); }
+    .tarjeta .icono { font-size: 1.9rem; margin-bottom: .4rem; }
+    .tarjeta h3 { color: var(--dorado); font-size: 1.25rem; }
+    .tarjeta p { margin: 0; font-size: .98rem; color: #dfe9e4; }
+
+    /* galería */
+    .galeria { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; margin-top: 2rem; }
+    .galeria figure { margin: 0; position: relative; border-radius: 14px; overflow: hidden; border: 1px solid rgba(191,233,224,.25); cursor: zoom-in; }
+    .galeria img { display: block; width: 100%; height: auto; transition: transform .5s; }
+    .galeria figure:hover img { transform: scale(1.05); }
+    .galeria figcaption { position: absolute; inset: auto 0 0 0; padding: 1.8rem .9rem .6rem; font-size: .9rem; background: linear-gradient(transparent, rgba(7,10,31,.92)); }
+    #visor { position: fixed; inset: 0; background: rgba(4,8,16,.92); display: none; align-items: center; justify-content: center; z-index: 50; cursor: zoom-out; padding: 1rem; }
+    #visor.abierto { display: flex; }
+    #visor img { max-width: 100%; max-height: 92vh; border-radius: 10px; }
+
+    /* cuaderno: narrativa y resonancia */
+    .cuaderno {
+      background: #f4efdf; color: var(--tinta); border-radius: 6px; padding: 2.2rem 2rem 2rem 3.4rem; position: relative;
+      box-shadow: 0 14px 50px rgba(0,0,0,.5);
+      background-image: repeating-linear-gradient(transparent 0 33px, rgba(138,106,74,.25) 33px 34px);
+    }
+    .cuaderno::before { content: ""; position: absolute; top: 0; bottom: 0; left: 2.3rem; width: 2px; background: rgba(196,90,90,.45); }
+    .cuaderno h2 { color: var(--tinta); text-align: left; }
+    .cuaderno h2 small { color: #8a6a4a; }
+    .cuaderno p { margin: 0 0 1.1rem; }
+    .cuaderno em { color: #6a4a33; }
+    .doble { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.5rem; margin-top: 1.2rem; }
+
+    /* controles */
+    table { width: 100%; border-collapse: collapse; margin-top: 1.6rem; background: rgba(11,22,32,.7); border-radius: 12px; overflow: hidden; }
+    th, td { padding: .75rem 1rem; text-align: left; border-bottom: 1px solid rgba(191,233,224,.15); }
+    th { color: var(--dorado); font-weight: normal; background: rgba(31,122,128,.3); }
+    kbd { background: var(--crema); color: var(--tinta); padding: .05rem .5rem; border-radius: 5px; font-family: inherit; font-size: .9rem; box-shadow: 0 2px 0 #b8a98a; }
+
+    /* clasificación */
+    .clasif { display: flex; gap: 1.6rem; align-items: center; flex-wrap: wrap; justify-content: center; margin-top: 2rem;
+      border: 2px solid var(--verde); border-radius: 18px; padding: 1.6rem; background: rgba(63,169,122,.08); }
+    .sello-e { flex: none; width: 112px; height: 112px; border-radius: 12px; background: var(--crema); color: var(--tinta);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; border: 5px solid #1d7550; }
+    .sello-e b { font-size: 3.6rem; line-height: 1; font-weight: bold; }
+    .sello-e span { font-size: .7rem; letter-spacing: .12em; }
+    .clasif .texto { flex: 1 1 320px; }
+    .clasif .texto p { margin: 0 0 .7rem; }
+    .etiquetas { display: flex; gap: .5rem; flex-wrap: wrap; }
+    .etiquetas span { border: 1px solid var(--aqua); border-radius: 999px; padding: .15rem .8rem; font-size: .85rem; color: var(--aqua); }
+
+    /* muro de honor */
+    .muro { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin-top: 2rem; }
+    .placa { background: linear-gradient(160deg, #2a2236, #0b1620); border: 1px solid rgba(246,200,95,.45); border-radius: 12px; padding: 1.1rem 1.2rem; }
+    .placa .tipo { font-size: .72rem; letter-spacing: .18em; text-transform: uppercase; color: var(--aqua); }
+    .placa h3 { font-size: 1.1rem; color: var(--dorado); margin: .2rem 0; }
+    .placa p { margin: 0; font-size: .92rem; color: #dfe9e4; }
+    .lic { display: inline-block; margin-top: .5rem; font-size: .75rem; padding: .05rem .6rem; border-radius: 999px; background: rgba(255,228,154,.15); color: var(--dorado); }
+
+    footer { text-align: center; padding: 3rem 1rem 4rem; color: var(--aqua); font-size: .92rem; border-top: 1px solid rgba(191,233,224,.15); }
+    footer .btn-jugar { font-size: 1.3rem; padding: .8rem 2.4rem .8rem 2.8rem; margin-bottom: 1.6rem; animation: none; }
+
+    @media (max-width: 600px) { .cuaderno { padding: 1.6rem 1.1rem 1.4rem 2.2rem; } .cuaderno::before { left: 1.4rem; } }
+    @media (prefers-reduced-motion: reduce) {
+      * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+      .aparece { opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+
+<body>
+  <div id="progreso"></div>
+  <nav class="nav" id="nav" aria-label="Secciones">
+    <a class="marca" href="#inicio">SYLVA</a>
+    <ul>
+      <li><a href="#historia">Historia</a></li>
+      <li><a href="#caracteristicas">Características</a></li>
+      <li><a href="#galeria">Capturas</a></li>
+      <li><a href="#controles">Cómo se juega</a></li>
+      <li><a href="#legal">Legal</a></li>
+      <li><a href="#muro">Muro de honor</a></li>
+    </ul>
+    <a class="jugar-mini" href="mi-primer-juego/index.html">▶ JUGAR</a>
+  </nav>
+
+  <!-- ===================== HÉROE ===================== -->
+  <header class="heroe" id="inicio">
+    <canvas id="luciernagas" aria-hidden="true"></canvas>
+    <canvas id="bosque" aria-hidden="true"></canvas>
+
+    <div class="contenido">
+      <div class="sello">Un juego 2D de plataformas y memoria</div>
+      <h1 class="titulo">SYLVA</h1>
+      <p class="lema">un bosque que recuerda</p>
+
+      <p class="logline">
+        Una guardiana sin nombre despierta en un bosque que se desvanece. Para descubrir quién es, tendrá que
+        <b>vivir los recuerdos</b> de quienes lo recorrieron… hasta entender que ella misma <b>es el bosque</b>.
+      </p>
+
+      <a class="btn-jugar" href="mi-primer-juego/index.html" id="jugar">JUGAR</a>
+      <div class="secundarios">
+        <a class="btn-sec vacio" id="btn-itch" href="#" target="_blank" rel="noopener">Ver en itch.io</a>
+        <a class="btn-sec" href="https://github.com/2026B-sof-jueg-gr1/PALLO-REYES-ANDREINA-ANAHI-JUEG-GR3" target="_blank" rel="noopener">Código en GitHub</a>
+      </div>
+      <p class="nota">Se juega en el navegador, con teclado · Sin instalar nada · Mejor con sonido 🎧</p>
+    </div>
+
+    <a class="bajar" href="#historia" aria-label="Seguir bajando">Desliza para conocer la historia<span>⌄</span></a>
+  </header>
+
+  <main>
+    <!-- ===================== HISTORIA ===================== -->
+    <section id="historia" class="aparece">
+      <div class="cuaderno">
+        <h2><small>La historia</small>Despierta alguien que no sabe quién es</h2>
+        <p>Sylva despierta en un bosque tranquilo y luminoso, pero hay algo que no encaja: conoce cada sendero y no sabe por qué.
+          Más adelante, el bosque se vuelve penumbra y silencio. Entre los árboles flotan <em>recuerdos</em>: un farol, unas botas, un silbato de madera, un cuaderno, una pelota con marcas de dientes.</p>
+        <p>Cada recuerdo pertenece a alguien que pasó por aquí. Al recogerlo, Sylva <em>entra en él</em> y lo vive como una pequeña escena jugable.
+          Poco a poco entiende la verdad: los recuerdos no son suyos. Son del bosque. Y el bosque… es ella.</p>
+        <p>Pero queda una pregunta: ¿quién fue el primero en llamarla <em>Sylva</em>?</p>
+      </div>
+    </section>
+
+    <!-- ===================== CARACTERÍSTICAS ===================== -->
+    <section id="caracteristicas" class="aparece">
+      <h2><small>Lo que vas a encontrar</small>Características principales</h2>
+      <div class="tarjetas">
+        <article class="tarjeta"><div class="icono">🕯️</div><h3>Recuerdos que se viven</h3><p>Cada recuerdo es una mini-escena con su propia mecánica: encender faroles, correr con el bosque, llamar aves con un silbato, dibujar árboles o atrapar una pelota.</p></article>
+        <article class="tarjeta"><div class="icono">🌗</div><h3>Dos bosques en uno</h3><p>Un bosque claro y cálido, y otro de penumbra. Al aceptar los recuerdos tristes, la oscuridad se calma sin desaparecer.</p></article>
+        <article class="tarjeta"><div class="icono">🌳</div><h3>Las raíces y la copa</h3><p>Baja a una cueva a oscuras donde tu silbido despierta raíces-puente, y sube hasta la copa del árbol más alto para ver amanecer.</p></article>
+        <article class="tarjeta"><div class="icono">⚖️</div><h3>Una decisión final</h3><p>¿Cuidar todo, lo luminoso y lo que duele, o dejar ir lo que pesa? Tu elección (y si conservas o no la pelota) cambia el epílogo.</p></article>
+        <article class="tarjeta"><div class="icono">🎨</div><h3>Arte hecho con código</h3><p>Todos los gráficos, partículas y efectos de luz se dibujan por código con Phaser 4: no hay imágenes externas en el juego.</p></article>
+        <article class="tarjeta"><div class="icono">🖥️</div><h3>Directo en el navegador</h3><p>Sin descargas ni instalación. Incluye menú principal, pausa, opción de silencio y créditos de la música.</p></article>
+      </div>
+    </section>
+
+    <!-- ===================== GALERÍA ===================== -->
+    <section id="galeria" class="aparece">
+      <h2><small>Un vistazo</small>Capturas del juego</h2>
+      <div class="galeria">
+        <figure><img src="landing/img/bosque-claro.jpg" alt="Sylva caminando por el bosque claro con rayos de luz y hojas cayendo" loading="lazy"><figcaption>El bosque claro</figcaption></figure>
+        <figure><img src="landing/img/farol.jpg" alt="Un niño enciende faroles en un camino oscuro" loading="lazy"><figcaption>Recuerdo: la luz para volver a casa</figcaption></figure>
+        <figure><img src="landing/img/silbato.jpg" alt="Un niño rodeado de cinco aves bajo un árbol enorme, en tonos sepia" loading="lazy"><figcaption>Recuerdo: el niño del silbato</figcaption></figure>
+        <figure><img src="landing/img/mascota.jpg" alt="Un perro y la silueta de quien le lanza una pelota" loading="lazy"><figcaption>Recuerdo: la pelota</figcaption></figure>
+        <figure><img src="landing/img/raices.jpg" alt="Sylva en una cueva oscura con raíces luminosas que sirven de puente" loading="lazy"><figcaption>Las raíces</figcaption></figure>
+        <figure><img src="landing/img/copa.jpg" alt="Sylva en lo alto de un árbol durante el amanecer" loading="lazy"><figcaption>La copa, al amanecer</figcaption></figure>
+      </div>
+    </section>
+
+    <!-- ===================== CÓMO SE JUEGA ===================== -->
+    <section id="controles" class="aparece">
+      <h2><small>Antes de entrar</small>Cómo se juega</h2>
+      <table>
+        <thead><tr><th>Acción</th><th>Teclado</th></tr></thead>
+        <tbody>
+          <tr><td>Caminar</td><td><kbd>←</kbd> <kbd>→</kbd> o <kbd>A</kbd> <kbd>D</kbd></td></tr>
+          <tr><td>Saltar</td><td><kbd>Espacio</kbd> o <kbd>↑</kbd></td></tr>
+          <tr><td>Recoger un recuerdo / avanzar el texto</td><td><kbd>E</kbd> o <kbd>Enter</kbd></td></tr>
+          <tr><td>Pausa y salir al menú</td><td><kbd>Esc</kbd> o botón ⏸</td></tr>
+        </tbody>
+      </table>
+      <p style="text-align:center;font-size:.9rem;color:var(--aqua);margin-top:1rem">Las pequeñas escenas de los recuerdos explican sus propios controles en pantalla.</p>
+    </section>
+
+    <!-- ===================== RESONANCIA ===================== -->
+    <section id="resonancia" class="aparece">
+      <div class="cuaderno">
+        <h2><small>Por qué el juego es así</small>Resonancia ludonarrativa</h2>
+        <p>La mecánica central de Sylva es <em>recordar</em>, y esa es también la historia: no se avanza matando enemigos ni sumando puntos, sino recogiendo recuerdos de otras personas y viviéndolos.
+          Lo que haces con las manos es lo que cuenta la narrativa. Cada recuerdo recuperado vuelve el bosque más vivo: más luz, más motas, más música.</p>
+        <p>Por eso se <em>aprende haciendo</em>: el jugador entiende al niño del silbato porque llama a las aves con su silbato, entiende al corredor porque corre hasta que ya no está, y entiende el cuaderno porque dibuja sus árboles y se topa con la última página en blanco.
+          La decisión final (cuidar todo o dejar ir) obliga a reflexionar sobre qué hacemos con la memoria, tanto la que alegra como la que duele.</p>
+        <p>Además, el proyecto está construido con Phaser 4 aplicando escenas, sistemas de entrada, partículas, filtros y despliegue automático: aprender a hacer videojuegos haciendo un videojuego.</p>
+      </div>
+    </section>
+
+    <!-- ===================== CLASIFICACIÓN ===================== -->
+    <section id="legal" class="aparece">
+      <h2><small>Las reglas del mundo real</small>Clasificación creativa</h2>
+      <div class="clasif">
+        <div class="sello-e" role="img" aria-label="Clasificación E, para todos"><b>E</b><span>PARA TODOS</span></div>
+        <div class="texto">
+          <p><strong>Clasificación E · PEGI 3 (creativa):</strong> apto para cualquier humano que alguna vez haya guardado un recuerdo.</p>
+          <p>Contiene <em>cero violencia</em>, melancolía suave, un perro que corre tras una pelota y la decisión de dejar ir (o no) un recuerdo. No hay enemigos, compras ni anuncios, y el juego no recoge datos personales.</p>
+          <div class="etiquetas"><span>Sin violencia</span><span>Sin compras</span><span>Sin anuncios</span><span>Temas: memoria y pérdida</span><span>Sonido recomendado</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== MURO DE HONOR ===================== -->
+    <section id="muro" class="aparece">
+      <h2><small>Gracias a quienes comparten</small>Muro de honor</h2>
+      <div class="muro">
+        <div class="placa"><div class="tipo">Música</div><h3>Another August</h3><p>cynicmusic · música del bosque claro</p><span class="lic">CC0</span></div>
+        <div class="placa"><div class="tipo">Música</div><h3>Sirens in Darkness</h3><p>cynicmusic · música del bosque oscuro</p><span class="lic">CC0</span></div>
+        <div class="placa"><div class="tipo">Música</div><h3>First Light Particles</h3><p>Yoiyami · música del final</p><span class="lic">CC0</span></div>
+        <div class="placa"><div class="tipo">Ambiente</div><h3>Forest Ambience</h3><p>TinyWorlds · sonido del bosque</p><span class="lic">CC0</span></div>
+        <div class="placa"><div class="tipo">Motor</div><h3>Phaser 4.2.1</h3><p>Photon Storm y su comunidad · el motor del juego</p><span class="lic">MIT</span></div>
+        <div class="placa"><div class="tipo">Arte y efectos de sonido</div><h3>Hechos por el estudio</h3><p>Gráficos dibujados por código y sonidos sintetizados con WebAudio: material propio.</p><span class="lic">Original</span></div>
+      </div>
+    </section>
+
+    <!-- ===================== EQUIPO ===================== -->
+    <section id="equipo" class="aparece">
+      <h2><small>Quién lo hizo</small>El estudio</h2>
+      <div class="tarjetas" style="max-width:520px;margin-inline:auto">
+        <article class="tarjeta" style="text-align:center">
+          <div class="icono">🌱</div>
+          <h3>Andreina Pallo Reyes</h3>
+          <p>Diseño, programación, arte y audio · Proyecto individual · Desarrollo de Juegos Interactivos</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <a class="btn-jugar" href="mi-primer-juego/index.html">JUGAR</a>
+    <p>Sylva · un bosque que recuerda · Hecho con Phaser 4.2.1 · Publicado con GitHub Pages</p>
+  </footer>
+
+  <div id="visor" role="dialog" aria-label="Imagen ampliada"><img alt=""></div>
+
+  <script>
+    // ====== CONFIGURACIÓN: cuando tengas tu página de itch.io, pega aquí su enlace ======
+    const ITCH_URL = '';   // ejemplo: 'https://tu-usuario.itch.io/sylva'
+    if (ITCH_URL) {
+      const b = document.getElementById('btn-itch');
+      b.href = ITCH_URL; b.classList.remove('vacio');
+    }
+
+    // ====== Barra de progreso y navegación ======
+    const barra = document.getElementById('progreso'), nav = document.getElementById('nav');
+    function alDeslizar() {
+      const max = document.documentElement.scrollHeight - innerHeight;
+      barra.style.width = (max > 0 ? (scrollY / max) * 100 : 0) + '%';
+      nav.classList.toggle('solido', scrollY > 40);
+    }
+    addEventListener('scroll', alDeslizar, { passive: true }); alDeslizar();
+
+    // ====== Aparición suave de las secciones ======
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); } }), { threshold: 0.12 });
+    document.querySelectorAll('.aparece').forEach((s) => io.observe(s));
+
+    // ====== Visor de imágenes ======
+    const visor = document.getElementById('visor');
+    document.querySelectorAll('.galeria figure').forEach((f) => f.addEventListener('click', () => {
+      const img = f.querySelector('img'); visor.querySelector('img').src = img.src; visor.querySelector('img').alt = img.alt; visor.classList.add('abierto');
+    }));
+    visor.addEventListener('click', () => visor.classList.remove('abierto'));
+    addEventListener('keydown', (e) => { if (e.key === 'Escape') visor.classList.remove('abierto'); });
+
+    // ====== Luciérnagas + bosque en capas (canvas) ======
+    const reducir = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const cL = document.getElementById('luciernagas'), xL = cL.getContext('2d');
+    const cB = document.getElementById('bosque'), xB = cB.getContext('2d');
+    let W = 0, H = 0, bichos = [], capas = [], mx = 0, esc = 1;
+
+    function medir() {
+      const d = Math.min(devicePixelRatio || 1, 2);
+      const r = cL.parentElement.getBoundingClientRect();
+      W = r.width; H = r.height;
+      [cL, cB].forEach((c) => { c.width = W * d; c.height = H * d; });
+      xL.setTransform(d, 0, 0, d, 0, 0); xB.setTransform(d, 0, 0, d, 0, 0);
+      bichos = Array.from({ length: Math.round(Math.min(60, W / 22)) }, () => ({
+        x: Math.random() * W, y: Math.random() * H, r: 1 + Math.random() * 2.2,
+        f: Math.random() * 6.28, v: .15 + Math.random() * .35, c: Math.random() < .7 ? '255,228,154' : '154,140,240'
+      }));
+      // tres capas de árboles (lejos, medio, cerca)
+      esc = Math.max(.6, Math.min(1.5, H / 720));
+      const defs = [
+        { color: '#143b4a', alto: .34, paso: 70 * esc, par: .012 },
+        { color: '#0d2a36', alto: .26, paso: 110 * esc, par: .03 },
+        { color: '#06141c', alto: .18, paso: 170 * esc, par: .06 }
+      ];
+      capas = defs.map((d, k) => {
+        const arboles = [];
+        for (let x = -60; x < W + 120; x += d.paso * (.7 + Math.random() * .6)) arboles.push({ x, h: H * d.alto * (.7 + Math.random() * .7), a: d.paso * (.5 + Math.random() * .3) });
+        return { ...d, arboles };
+      });
+      pintarBosque();
+    }
+    function pintarBosque() {
+      xB.clearRect(0, 0, W, H);
+      capas.forEach((c) => {
+        const dx = -mx * c.par * 40;
+        xB.fillStyle = c.color;
+        xB.fillRect(0, H - 6, W, 6);
+        c.arboles.forEach((a) => {
+          const x = a.x + dx;
+          xB.fillRect(x - 4 * esc, H - a.h, 8 * esc, a.h);
+          xB.beginPath(); xB.arc(x, H - a.h, a.a * .55, 0, 6.283); xB.arc(x + a.a * .35, H - a.h + 14 * esc, a.a * .38, 0, 6.283); xB.arc(x - a.a * .35, H - a.h + 18 * esc, a.a * .36, 0, 6.283); xB.fill();
+        });
+      });
+    }
+    function animar(t) {
+      xL.clearRect(0, 0, W, H);
+      for (const b of bichos) {
+        b.f += .02; b.y -= b.v * .3; b.x += Math.sin(b.f) * .3;
+        if (b.y < -10) { b.y = H + 10; b.x = Math.random() * W; }
+        const a = .35 + .55 * Math.abs(Math.sin(b.f * .8));
+        const g = xL.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r * 5);
+        g.addColorStop(0, `rgba(${b.c},${a})`); g.addColorStop(1, `rgba(${b.c},0)`);
+        xL.fillStyle = g; xL.beginPath(); xL.arc(b.x, b.y, b.r * 5, 0, 6.283); xL.fill();
+      }
+      if (!reducir) requestAnimationFrame(animar);
+    }
+    addEventListener('resize', medir);
+    addEventListener('pointermove', (e) => { mx = (e.clientX / innerWidth - .5) * 2; if (reducir) return; pintarBosque(); });
+    medir(); requestAnimationFrame(animar);
+  </script>
+</body>
+</html>
