@@ -7,9 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: write
 
 concurrency:
   group: pages
@@ -17,9 +15,6 @@ concurrency:
 
 jobs:
   publicar:
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
     runs-on: ubuntu-latest
 
     steps:
@@ -31,10 +26,7 @@ jobs:
           test -f index.html
           test -f mi-primer-juego/index.html
 
-      - name: Configurar GitHub Pages
-        uses: actions/configure-pages@v5
-
-      # El sitio queda así:  /            -> landing page (index.html)
+      # El sitio queda así:  /                 -> landing page (index.html)
       #                      /mi-primer-juego/ -> el juego de Phaser
       - name: Armar el sitio (landing + juego)
         run: |
@@ -42,12 +34,14 @@ jobs:
           cp index.html _site/
           cp -r landing _site/landing
           cp -r mi-primer-juego _site/mi-primer-juego
+          touch _site/.nojekyll
 
-      - name: Preparar archivos para Pages
-        uses: actions/upload-pages-artifact@v4
+      # Se publica en la rama gh-pages (no usa "artifacts", que es lo que fallaba)
+      - name: Publicar en la rama gh-pages
+        uses: peaceiris/actions-gh-pages@v4
         with:
-          path: ./_site
-
-      - name: Publicar en GitHub Pages
-        id: deploy
-        uses: actions/deploy-pages@v4
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./_site
+          publish_branch: gh-pages
+          force_orphan: true
+          commit_message: "Publicar sitio (${{ github.sha }})"
