@@ -59,6 +59,28 @@ export const CAMARA = {
   velocidadZoom: 0.05,
 };
 
+// ---- Paleta núcleo (la identidad de Sylva) --------------------------
+// Cada color significa algo y se usa SIEMPRE para eso:
+//   dorado = calidez y recuerdo feliz   violeta = tristeza y despedida
+//   verde  = vida del bosque            aqua   = la voz de Sylva (interfaz)
+//   noche  = olvido y silencio          crema  = texto
+// Nada de negro ni blanco puros: las sombras llevan violeta-azul y las luces, dorado.
+export const NUCLEO = {
+  verde: '#3fa97a',
+  dorado: '#ffe49a',
+  doradoProfundo: '#f6c85f',
+  violeta: '#6a5fc0',
+  violetaClaro: '#9a8cf0',
+  noche: '#070a1f',
+  aqua: '#bfe9e0',
+  crema: '#f4f1e6',
+  panel: '#0b1620',        // fondo de cajas de texto y botones
+};
+// El mismo color como número (0xRRGGBB), para formas y filtros de Phaser
+export const NUM = Object.fromEntries(
+  Object.entries(NUCLEO).map(([k, v]) => [k, parseInt(v.slice(1), 16)])
+);
+
 // ---- Luz y oscuridad ------------------------------------------------
 export const LUZ = {
   radioSinFarol: 110,      // visibilidad en la oscuridad sin el farol (px)
@@ -67,7 +89,7 @@ export const LUZ = {
   suavizado: 0.06,
   mezclaBorde: 160,        // ancho de la transición entre zonas (px)
   colorOscuridad: 0x05040f,
-  colorSereno: 0x6a5fc0,   // tinte azul violeta de las zonas serenas
+  colorSereno: 0x6a5fc0,   // tinte azul violeta de las zonas serenas (= NUCLEO.violeta)
   opacidadSereno: 0.2,
 };
 
@@ -141,6 +163,29 @@ export const PALETA = {
     suelo: { brillo: '#8d86e0', cesped: '#5b53b0', tierra: '#272357', profundo: '#0a0a26', chispa: '#b8b0ff' },
     rama: { madera: '#2e2748', musgo: '#7c74d0' },
   },
+  // ---- Zonas y momentos nuevos (se usan en las próximas fases) ----
+  // Viñetas de recuerdo: "foto vieja". Tinte dorado si el recuerdo es feliz, violeta si es triste.
+  recuerdo: { luz: '#e8d2a6', medio: '#8a6a4a', sombra: '#3b2a1f', marco: '#f4f1e6' },
+  // Las raíces (Acto II): agua y profundidad
+  raices: { profundo: '#0f3d4a', medio: '#1f7a80', brillo: '#7fe0d0' },
+  // La copa (Acto III): amanecer
+  amanecer: { cielo: [[0, '#2a2f6b'], [0.55, '#ff9e7a'], [1, '#ffd9a0']] },
+};
+
+// ---- Efectos visuales -----------------------------------------------
+// Los filtros (brillos) usan WebGL y cuestan más en celulares: solo se activan en calidad alta.
+// Las partículas son baratas y se dejan siempre, pero con menos cantidad en calidad normal.
+export const EFECTOS = {
+  filtros: RES >= 2,
+  particulas: RES >= 2 ? 1 : 0.5,       // multiplica la cantidad de partículas
+  brilloRecuerdo: 5,                    // fuerza del contorno luminoso de los recuerdos
+};
+
+// ---- Créditos (se ven en el menú) -----------------------------------
+export const CREDITOS = {
+  juego: 'Sylva · ISWD823',
+  autoria: 'Estudiante de Desarrollo de Juegos',
+  herramientas: 'Hecho con Phaser 4.2.1',
 };
 
 // ---- Sylva (pixel art dibujado por código) -------------------------

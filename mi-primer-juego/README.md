@@ -5,9 +5,7 @@ recuerdos que no son suyos. No hay villano ni vidas: el conflicto es el olvido.
 
 ## Cómo probarlo
 
-1. Abre la carpeta con VS Code y usa la extensión **Live Server** (clic derecho en `index.html`,
-   *Open with Live Server*). No lo abras con doble clic: los módulos de JavaScript necesitan un servidor.
-2. Hace falta internet, porque Phaser 4.2.1 se descarga del CDN.
+Hace falta internet, porque Phaser 4.2.1 se descarga del CDN.
 
 Controles: flechas o A / D para moverse, espacio para saltar, E para recoger y avanzar el texto
 (también sirve tocar la pantalla para avanzar el texto).
@@ -24,25 +22,54 @@ idénticos en ambas. El valor automático se calcula en `RES`, dentro de `src/co
 ```
 index.html          carga Phaser (CDN) y src/main.js
 src/
-  config.js         TODOS los valores ajustables (tamaño de pantalla, física, cámara, luz, audio, colores)
+  config.js         TODOS los valores ajustables (tamaño de pantalla, física, cámara, luz, audio, colores,
+                    paleta núcleo NUCLEO/NUM, efectos EFECTOS y créditos CREDITOS)
   main.js           crea el juego
   data/
     story.js        todos los textos de la historia
     level.js        el mapa: plataformas, recuerdos, puntos seguros, zonas
   scenes/           Boot, Menu, Game, UI, End
-  systems/          Actions (controles), Sonido, Musica, Fondo, Oscuridad, Motas, Pantalla (calidad de imagen)
+  systems/          Actions (controles), Sonido, Musica, Fondo, Oscuridad, Motas (luciérnagas en dos planos),
+                    Particulas (polvo y estallidos de luz), Silencio (sonido sí/no compartido), Pantalla (calidad de imagen)
   art/textures.js   todo el arte, dibujado por código
 assets/audio/       aquí van los mp3 de la música (ver abajo)
 ```
 
-Para cambiar el tamaño de la pantalla, la velocidad, la altura del salto o la oscuridad, edita
-`src/config.js`. Para cambiar la historia, `src/data/story.js`. Para mover un recuerdo o una plataforma,
-`src/data/level.js`.
+## Historia
 
-## Música (pendiente de subir)
+Sylva es el bosque recordando (*silva* = bosque en latín). Los recuerdos son de las personas que pasaron por ahí; el más antiguo,
+que se descubre al final, es el del niño del silbato, que fue quien le puso nombre al bosque. Todos los textos están en
+`src/data/story.js`: recuerdos, revelación (`descubrimiento`), recuerdo origen (`origen`), elección final y epílogo (`epilogo`).
+La pantalla final (`scenes/End.js`) muestra el epílogo por etapas: llega alguien nuevo al bosque y la última página del
+cuaderno se llena con un árbol que cambia según lo que elegiste.
 
-El juego funciona sin música. Cuando la tengas, conviértela a **mp3** (pesa mucho menos que wav) y guárdala en
-`assets/audio/` con estos nombres exactos (GitHub distingue mayúsculas):
+## Pausa
+
+Durante el juego, **Esc** o **P** (o el botón de la esquina superior izquierda, pensado para celular) abren el menú de pausa:
+Continuar, Sonido y Volver al menú (pide confirmar, porque no hay guardado de partida). Está en `scenes/UI.js` y sus textos en `HISTORIA.pausa`.
+
+## Paleta de colores
+
+Cada color significa algo y vive en `NUCLEO` (texto `'#rrggbb'`) y `NUM` (número `0xrrggbb`), en `config.js`:
+
+| Color | Hex | Significa |
+| --- | --- | --- |
+| Verde Sylva | `#3fa97a` | La vida del bosque |
+| Dorado recuerdo | `#ffe49a` / `#f6c85f` | Calidez, recuerdo feliz |
+| Violeta duelo | `#6a5fc0` / `#9a8cf0` | Tristeza, despedida |
+| Noche | `#070a1f` | Olvido, silencio |
+| Aqua voz | `#bfe9e0` | La voz de Sylva (interfaz) |
+| Crema | `#f4f1e6` | Texto |
+
+Nada de negro ni blanco puros. En `PALETA` también están ya definidas las zonas que vendrán
+(`recuerdo`, `raices`, `amanecer`).
+
+## Efectos visuales
+
+Los brillos (filtro `Glow` de Phaser 4) solo se activan en calidad alta (`EFECTOS.filtros`), porque cuestan
+más en celulares. Las partículas se dejan siempre, con menos cantidad en calidad normal. Todo se ajusta en `EFECTOS`.
+
+## Música
 
 | Archivo | Pista (OpenGameArt, CC0) | Dónde suena |
 | --- | --- | --- |
@@ -52,7 +79,8 @@ El juego funciona sin música. Cuando la tengas, conviértela a **mp3** (pesa mu
 | `forest-ambience.mp3` | Forest Ambience (TinyWorlds) | Ambiente de fondo |
 
 Los efectos (campanitas y la caja musical) se generan por código y no necesitan archivos.
-Los créditos de la música aparecen en la pantalla final (editables en `AUDIO.creditos` de `config.js`).
+Los créditos aparecen en el menú principal, opción **Créditos** (editables en `AUDIO.creditos` y `CREDITOS` de `config.js`).
+La opción **Sonido** del menú silencia todo y se recuerda entre visitas.
 
 ## GitHub Pages
 
@@ -60,14 +88,3 @@ El repositorio incluye el workflow
 [`deploy-pages.yml`](../.github/workflows/deploy-pages.yml), que publica
 automáticamente el contenido de `mi-primer-juego/` cada vez que hay cambios en
 la rama `main`.
-
-Antes del primer despliegue, en GitHub entra a **Settings > Pages** y selecciona
-**GitHub Actions** en **Build and deployment > Source**. Esta configuración es
-obligatoria: el workflow no puede habilitar Pages automáticamente usando el
-token estándar de GitHub Actions.
-
-
-## Pendiente para próximas entregas
-
-- Botones táctiles para celular (los controles ya están separados en acciones: `src/systems/Actions.js`).
-- Reemplazar el pixel art de Sylva por una hoja de sprites con más animaciones, si se quiere.

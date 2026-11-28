@@ -3,7 +3,7 @@
 //  recuerdos, la oscuridad y el hilo de la historia.
 // =====================================================================
 
-import { PANTALLA, MUNDO, FISICA, CAMARA, LUZ, RECUERDOS, RES, DEBUG } from '../config.js';
+import { PANTALLA, MUNDO, FISICA, CAMARA, LUZ, RECUERDOS, RES, DEBUG, EFECTOS, NUM } from '../config.js';
 import { NIVEL } from '../data/level.js';
 import { HISTORIA } from '../data/story.js';
 import { Actions } from '../systems/Actions.js';
@@ -13,6 +13,7 @@ import { Fondo } from '../systems/Fondo.js';
 import { Oscuridad } from '../systems/Oscuridad.js';
 import { Motas } from '../systems/Motas.js';
 import { Burbujas } from '../systems/Burbujas.js';
+import { Particulas } from '../systems/Particulas.js';
 import { grupoFijo, contrarrestarZoom } from '../systems/Pantalla.js';
 import { crearPlataforma } from '../art/textures.js';
 
@@ -70,6 +71,10 @@ export class GameScene extends Phaser.Scene {
     this.umbralAbierto = false;
     this.zoomMeta = PANTALLA.zoomCamara;
     this.tiempoMundo = 0;
+    this.enSueloAntes = true;
+    this.vyAnterior = 0;
+    this.tiempoPaso = 0;
+    this.tensionVineta = 0;
 
     // ----- física y mundo -----
     this.physics.world.setBounds(0, 0, MUNDO.ancho, MUNDO.alto + 600);
@@ -98,6 +103,7 @@ export class GameScene extends Phaser.Scene {
     // ----- ambiente -----
     this.oscuridad = new Oscuridad(this);
     this.motas = new Motas(this);
+    this.particulas = new Particulas(this);
     this.burbujas = new Burbujas(this);
     this.puntero = { claro: 0, oscuro: 0, pista: 0 };   // qué pensamiento toca de cada grupo
     this.tinteSereno = this.add
@@ -259,11 +265,22 @@ export class GameScene extends Phaser.Scene {
       const glow = this.add.image(def.x, def.y, tipoBrillo).setDepth(PROFUNDIDAD.recuerdo).setBlendMode('ADD').setVisible(!oculto);
       const icono = this.add.image(def.x, def.y, (def.parte !== undefined ? `ic_pieza${def.parte}` : `ic_${def.icono}`)).setDepth(PROFUNDIDAD.recuerdo + 1).setVisible(!oculto);
 
+      this.darContorno(icono, def.tipo);
       this.tweens.add({ targets: [glow, icono], y: def.y - 7, duration: 1700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
       this.tweens.add({ targets: glow, scale: 1.25, alpha: 0.65, duration: 1300, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
 
       this.recuerdos.push({ def, glow, icono, recogido: false });
     }
+  }
+
+  // Contorno luminoso del color del recuerdo (filtro Glow de Phaser 4, solo en calidad alta)
+  darContorno(icono, tipo) {
+    if (!EFECTOS.filtros || this.renderer.type !== Phaser.WEBGL) return;
+    try {
+      const color = tipo === 'feliz' ? NUM.dorado : tipo === 'triste' ? NUM.violetaClaro : NUM.aqua;
+      icono.enableFilters();
+      icono.filters.internal.addGlow(color, EFECTOS.brilloRecuerdo, 0, 1);
+    } catch (e) { /* si el filtro falla, el recuerdo se ve igual, solo sin contorno */ }
   }
 
   crearSylva() {
@@ -409,6 +426,23 @@ export class GameScene extends Phaser.Scene {
       cuerpo.setVelocityY(cuerpo.velocity.y * FISICA.cortarSalto);
     }
 
+    // Polvo al aterrizar y al caminar
+    const { oscuro: oscuroAqui } = this.ambienteEn(j.x);
+    if (enSuelo && !this.enSueloAntes && this.vyAnterior > 260) {
+      this.particulas.aterrizar(j.x, cuerpo.bottom - 2, oscuroAqui);
+    }
+    if (enSuelo && Math.abs(cuerpo.velocity.x) > 90) {
+      this.tiempoPaso += dt;
+      if (this.tiempoPaso > 0.26) {
+        this.tiempoPaso = 0;
+        this.particulas.paso(j.x - Math.sign(cuerpo.velocity.x) * 8, cuerpo.bottom - 2, oscuroAqui);
+      }
+    } else {
+      this.tiempoPaso = 0.2;
+    }
+    this.enSueloAntes = enSuelo;
+    this.vyAnterior = cuerpo.velocity.y;
+
     // Dibujo: quieta, caminando o en el aire
     let textura;
     if (!enSuelo) {
@@ -479,6 +513,7 @@ export class GameScene extends Phaser.Scene {
     else this.sonido.fragmentoCaja(def.parte);
 
     // El objeto se disuelve en luz
+    this.particulas.recuerdo(def.x, def.y, def.tipo);
     this.tweens.killTweensOf([r.glow, r.icono]);
     this.tweens.add({ targets: r.glow, scale: 2.6, alpha: 0, duration: 900, onComplete: () => r.glow.destroy() });
     this.tweens.add({ targets: r.icono, y: r.icono.y - 28, alpha: 0, duration: 900, onComplete: () => r.icono.destroy() });
@@ -576,7 +611,13 @@ export class GameScene extends Phaser.Scene {
     this.musica.pasarAFinal();
     this.time.delayedCall(700, () => {
       this.ui.mostrarDialogo(HISTORIA.descubrimiento.paginas, HISTORIA.descubrimiento.tono, () => {
-        this.ui.elegir(HISTORIA.eleccion.pregunta, HISTORIA.eleccion.opciones, (indice) => this.terminar(indice));
+        // El recuerdo más antiguo: el niño del silbato le puso nombre al bosque
+        this.particulas.recuerdo(this.jugadora.x, this.jugadora.y - 20, 'feliz');
+        this.time.delayedCall(500, () => {
+          this.ui.mostrarDialogo(HISTORIA.origen.paginas, HISTORIA.origen.tono, () => {
+            this.ui.elegir(HISTORIA.eleccion.pregunta, HISTORIA.eleccion.opciones, (indice) => this.terminar(indice));
+          });
+        });
       });
     });
   }
@@ -614,6 +655,7 @@ export class GameScene extends Phaser.Scene {
 
   // Flores de luz o un arbolito que brotan donde estaba el recuerdo
   brotar(x, yPiso, tipo) {
+    this.particulas.brote(x, yPiso - 10);
     if (tipo === 'arbol') {
       const arbol = this.add.image(x + 50, yPiso + 3, 'arbolito').setOrigin(0.5, 1).setDepth(PROFUNDIDAD.decorado).setScale(0);
       this.tweens.add({ targets: arbol, scale: 1.2, duration: 1400, ease: 'Back.easeOut' });
@@ -709,7 +751,13 @@ export class GameScene extends Phaser.Scene {
     const { oscuro, sereno } = this.ambienteEn(this.jugadora.x);
 
     this.fondo.update(cam, Math.max(oscuro, sereno), dt);
-    this.motas.update(tiempo, dt, oscuro, sereno);
+    const recogidos = this.recuerdos.filter((r) => r.recogido).length;
+    this.motas.update(tiempo, dt, oscuro, sereno, cam.scrollX, recogidos / this.recuerdos.length);
+
+    // La viñeta se cierra con la oscuridad y al recordar, y se abre en las zonas serenas
+    const tension = Math.max(oscuro * 0.8, this.recogiendo ? 0.6 : 0) * (1 - sereno * 0.6);
+    this.tensionVineta += (tension - this.tensionVineta) * Math.min(1, dt * 2);
+    this.vineta.setScale(1.2 - 0.14 * this.tensionVineta);
 
     const radioMeta = this.estado.farol ? LUZ.radioConFarol : LUZ.radioSinFarol;
     this.oscuridad.update(this.jugadora.x, this.jugadora.y - 8, oscuro, radioMeta);
