@@ -184,7 +184,7 @@ export const EFECTOS = {
 // ---- Créditos (se ven en el menú) -----------------------------------
 export const CREDITOS = {
   juego: 'Sylva · ISWD823',
-  autoria: 'Estudiante de Desarrollo de Juegos',
+  autoria: 'Andreina, Estudiante de Desarrollo de Juegos',
   herramientas: 'Hecho con Phaser 4.2.1',
 };
 

@@ -14,6 +14,7 @@ import { Oscuridad } from '../systems/Oscuridad.js';
 import { Motas } from '../systems/Motas.js';
 import { Burbujas } from '../systems/Burbujas.js';
 import { Particulas } from '../systems/Particulas.js';
+import { VINETAS } from '../vinetas/index.js';
 import { grupoFijo, contrarrestarZoom } from '../systems/Pantalla.js';
 import { crearPlataforma } from '../art/textures.js';
 
@@ -519,7 +520,34 @@ export class GameScene extends Phaser.Scene {
     this.tweens.add({ targets: r.icono, y: r.icono.y - 28, alpha: 0, duration: 900, onComplete: () => r.icono.destroy() });
 
     const texto = HISTORIA.recuerdos[def.id];
-    this.ui.mostrarDialogo(texto.paginas, texto.tono, () => this.aplicarEfecto(def));
+    const contar = () => this.ui.mostrarDialogo(texto.paginas, texto.tono, () => this.aplicarEfecto(def));
+    // Si el recuerdo tiene viñeta jugable, primero se vive; después Sylva cuenta lo que sintió
+    if (VINETAS[def.id]) this.time.delayedCall(1100, () => this.jugarVineta(def.id, contar));
+    else contar();
+  }
+
+  // Abre una escena (viñeta o zona) encima del juego. Mientras dura, el mundo y la interfaz quedan quietos y ocultos.
+  jugarEscena(clave, datos, alTerminar) {
+    this.ui.sinPausa = true;                 // dentro no se abre la pausa (Esc salta la escena)
+    this.scene.setVisible(false, 'UI');
+    this.scene.setVisible(false);
+    this.scene.pause();
+    this.scene.launch(clave, {
+      ...datos,
+      alTerminar: (resultado) => {
+        this.scene.stop(clave);
+        this.scene.setVisible(true);
+        this.scene.setVisible(true, 'UI');
+        this.ui.sinPausa = false;
+        this.scene.resume();
+        this.ui.sincronizarControles();     // la tecla con la que se jugó no cuenta como pulsación en el mundo
+        alTerminar(resultado);
+      },
+    });
+  }
+
+  jugarVineta(id, alTerminar) {
+    this.jugarEscena('Vineta', { id }, alTerminar);
   }
 
   aplicarEfecto(def) {
@@ -611,11 +639,16 @@ export class GameScene extends Phaser.Scene {
     this.musica.pasarAFinal();
     this.time.delayedCall(700, () => {
       this.ui.mostrarDialogo(HISTORIA.descubrimiento.paginas, HISTORIA.descubrimiento.tono, () => {
-        // El recuerdo más antiguo: el niño del silbato le puso nombre al bosque
-        this.particulas.recuerdo(this.jugadora.x, this.jugadora.y - 20, 'feliz');
+        // Sylva baja a LAS RAÍCES, donde está el recuerdo más antiguo: el niño del silbato le puso nombre al bosque
         this.time.delayedCall(500, () => {
-          this.ui.mostrarDialogo(HISTORIA.origen.paginas, HISTORIA.origen.tono, () => {
-            this.ui.elegir(HISTORIA.eleccion.pregunta, HISTORIA.eleccion.opciones, (indice) => this.terminar(indice));
+          this.jugarEscena('Raices', {}, () => {
+            this.particulas.recuerdo(this.jugadora.x, this.jugadora.y - 20, 'feliz');
+            this.time.delayedCall(700, () => {
+              this.ui.mostrarDialogo(HISTORIA.origen.paginas, HISTORIA.origen.tono, () => {
+                // Después sube a LA COPA, donde amanece y se toma la decisión final
+                this.time.delayedCall(500, () => this.jugarEscena('Copa', {}, (indice) => this.terminar(indice)));
+              });
+            });
           });
         });
       });

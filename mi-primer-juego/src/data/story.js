@@ -192,6 +192,70 @@ export const HISTORIA = {
     cierre: 'El bosque recuerda. Ahora, alguien lo recuerda a él.',
   },
 
+  // Zonas nuevas: Las raíces (cueva bajo el bosque) y La copa (la cima, al amanecer)
+  zonas: {
+    raices: {
+      titulo: 'Las raíces',
+      subtitulo: 'Lo más antiguo siempre está debajo.',
+      ayuda: 'Caminar: ← →   ·   Saltar: Espacio   ·   Silbar: E',
+      ayudaTactil: 'Lados: caminar   ·   Centro: saltar   ·   ♪ para silbar',
+      pista: 'Las raíces duermen. Silba para despertarlas.',
+      final: [
+        'Aquí abajo todo empieza. Las raíces guardan lo que el bosque olvida\ny lo devuelven cuando alguien lo necesita.',
+        'Está muy cerca. El recuerdo más antiguo.',
+      ],
+    },
+    copa: {
+      titulo: 'La copa',
+      subtitulo: 'Lo que viene está arriba.',
+      ayuda: 'Caminar: ← →   ·   Saltar: Espacio   ·   Sube por las ramas',
+      ayudaTactil: 'Lados: caminar   ·   Centro: saltar',
+      paginas: [
+        'Desde aquí arriba se ve todo el bosque: los claros, la penumbra, las raíces.\nTodo lo que recuerdo cabe bajo este mismo cielo.',
+        'Amanece. Es la primera luz que veo desde que alguien me puso nombre.',
+      ],
+    },
+  },
+
+  // Viñetas jugables: al recoger un recuerdo, Sylva entra en él y lo vive.
+  vinetas: {
+    silbato: {
+      titulo: 'El niño del silbato',
+      ayuda: 'Caminar: ← →   ·   Silbar: E   ·   Saltar: Esc',
+      ayudaTactil: 'Toca los lados para caminar y el centro para silbar',
+      pista: 'Acércate a un ave y vuelve a silbar.',
+      nombres: ['Nube', 'Pico', 'Luna', 'Canela', 'Trébol'],
+      final: '"Nube, Pico, Luna, Canela, Trébol…"\nLos llamaba uno por uno, como quien pasa lista a sus amigos.',
+    },
+    farol: {
+      titulo: 'La luz para volver a casa',
+      ayuda: 'Caminar: ← →   ·   Encender: E   ·   Saltar: Esc',
+      ayudaTactil: 'Toca los lados para caminar y el centro para encender',
+      encender: 'Pulsa E para encender el farol',
+      pista: 'Sigue la luz hasta la casa.',
+      final: 'En la puerta alguien lo esperaba, siempre detrás de la luz.\n"Ya llegaste", dijo. Y el camino a casa quedó encendido.',
+    },
+    botas: {
+      titulo: 'El niño que corría',
+      ayuda: 'Alterna ←  → para correr   ·   Saltar: Esc',
+      ayudaTactil: 'Toca un lado y luego el otro, una y otra vez',
+      final: 'Un día dejó de venir.\nEl bosque siguió corriendo, por si volvía.',
+    },
+    cuaderno: {
+      titulo: 'El cuaderno de árboles',
+      ayuda: 'Mover el lápiz: ← →   ·   Dibujar un árbol: E   ·   Saltar: Esc',
+      ayudaTactil: 'Toca los lados para mover el lápiz y el centro para dibujar',
+      final: 'La última página quedó en blanco.\nAlguien quiso guardar este lugar… y no alcanzó a terminar.',
+    },
+    mascota: {
+      titulo: 'La pelota',
+      ayuda: 'Correr: ← →   ·   Atrapa la pelota con el perro   ·   Saltar: Esc',
+      ayudaTactil: 'Toca los lados para correr hacia la pelota',
+      final: 'Cada vez que volvía con la pelota, alguien le sonreía.\nEse era todo su mundo.',
+    },
+    saltar: 'Saltar',
+  },
+
   pistas: {
     cima: 'Es demasiado alto para saltarlo así. Quizá algo en este sendero me ayude.',
     umbral: 'Está demasiado oscuro para avanzar sin luz.',

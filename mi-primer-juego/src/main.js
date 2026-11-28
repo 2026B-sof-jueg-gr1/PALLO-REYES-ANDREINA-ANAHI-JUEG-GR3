@@ -9,6 +9,9 @@ import { MenuScene } from './scenes/Menu.js';
 import { GameScene } from './scenes/Game.js';
 import { UIScene } from './scenes/UI.js';
 import { EndScene } from './scenes/End.js';
+import { VinetaScene } from './scenes/Vineta.js';
+import { RaicesScene } from './scenes/Raices.js';
+import { CopaScene } from './scenes/Copa.js';
 
 const config = {
   type: Phaser.AUTO,
@@ -25,7 +28,7 @@ const config = {
     arcade: { gravity: { y: 0 }, debug: DEBUG },   // la gravedad de Sylva se define en config.js
   },
   input: { activePointers: 3 },             // varios dedos a la vez (para los botones táctiles)
-  scene: [BootScene, MenuScene, GameScene, UIScene, EndScene],
+  scene: [BootScene, MenuScene, GameScene, UIScene, EndScene, VinetaScene, RaicesScene, CopaScene],
 };
 
 // Todos los textos se dibujan con la resolución del juego, para que se lean nítidos.

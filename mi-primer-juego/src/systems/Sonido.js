@@ -78,6 +78,40 @@ export class Sonido {
     return n.length * CAJA_MUSICAL.separacionFinal; // cuánto dura, en segundos
   }
 
+  // Un silbido suave que sube y baja un poco (lo usa la viñeta del silbato; cada ave contesta con su tono)
+  silbido(frecuencia = 1400, { inicio = 0, duracion = 0.34, volumen = 0.1 } = {}) {
+    if (!this.disponible) return;
+    const ctx = this.ctx;
+    if (ctx.state === 'suspended') ctx.resume();
+    const t0 = ctx.currentTime + inicio;
+    const vol = volumen * AUDIO.efectos;
+
+    const osc = ctx.createOscillator();
+    const ganancia = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(frecuencia, t0);
+    osc.frequency.exponentialRampToValueAtTime(frecuencia * 1.3, t0 + duracion * 0.6);
+    osc.frequency.exponentialRampToValueAtTime(frecuencia * 1.1, t0 + duracion);
+
+    // un temblorcito rápido, como el de un silbido real
+    const vibrato = ctx.createOscillator();
+    const profundidad = ctx.createGain();
+    vibrato.frequency.value = 22;
+    profundidad.gain.value = frecuencia * 0.012;
+    vibrato.connect(profundidad);
+    profundidad.connect(osc.frequency);
+
+    ganancia.gain.setValueAtTime(0.0001, t0);
+    ganancia.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), t0 + 0.04);
+    ganancia.gain.exponentialRampToValueAtTime(0.0001, t0 + duracion);
+    osc.connect(ganancia);
+    ganancia.connect(this.destino);
+    osc.start(t0);
+    vibrato.start(t0);
+    osc.stop(t0 + duracion + 0.05);
+    vibrato.stop(t0 + duracion + 0.05);
+  }
+
   // Un toquecito suave al avanzar el texto
   avanzar() {
     this.tono(880, { duracion: 0.18, volumen: 0.05, tipo: 'sine' });
