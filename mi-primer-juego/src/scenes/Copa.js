@@ -9,6 +9,7 @@ import { PALETA } from '../config.js';
 import { HISTORIA } from '../data/story.js';
 import { ZonaBase } from './ZonaBase.js';
 import { crearSylvaZona } from '../systems/SylvaZona.js';
+import { texturaHoja } from '../systems/Ambiente.js';
 import { hex, W, H, esTactil, estilo, texturasLuz, degradado, paginar, elegirOpcion } from '../vinetas/comun.js';
 
 const MUNDO_H = 1750;
@@ -94,6 +95,16 @@ export class CopaScene extends ZonaBase {
     this.tweens.add({ targets: marca, alpha: 1, duration: 1100, hold: 2600, yoyo: true });
     const sub = this.add.text(W / 2, 74, T.subtitulo, estilo(17, '#f4f1e6', { stroke: '#04141a', fontStyle: 'italic' })).setOrigin(0.5).setScrollFactor(0).setDepth(62).setAlpha(0);
     this.tweens.add({ targets: sub, alpha: 1, duration: 1100, delay: 500, hold: 2400, yoyo: true });
+
+    // hojas y pétalos que caen con la luz del amanecer
+    texturaHoja(this);
+    this.add.particles(0, 0, 'hoja', {
+      x: { min: 0, max: W }, y: -10,
+      speedX: { min: -30, max: 20 }, speedY: { min: 25, max: 55 },
+      lifespan: { min: 7000, max: 11000 }, rotate: { min: 0, max: 360 },
+      scale: { min: 0.8, max: 1.5 }, alpha: { start: 0.9, end: 0 },
+      tint: [0xffd9a0, 0xff9e7a, 0x8be07a, 0xffe49a], frequency: 600,
+    }).setScrollFactor(0).setDepth(45);
 
     this.progreso = 0;
     this.terminando = false;

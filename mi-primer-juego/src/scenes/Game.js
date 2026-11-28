@@ -14,6 +14,8 @@ import { Oscuridad } from '../systems/Oscuridad.js';
 import { Motas } from '../systems/Motas.js';
 import { Burbujas } from '../systems/Burbujas.js';
 import { Particulas } from '../systems/Particulas.js';
+import { SylvaViva } from '../systems/SylvaViva.js';
+import { Ambiente } from '../systems/Ambiente.js';
 import { VINETAS } from '../vinetas/index.js';
 import { grupoFijo, contrarrestarZoom } from '../systems/Pantalla.js';
 import { crearPlataforma } from '../art/textures.js';
@@ -104,6 +106,8 @@ export class GameScene extends Phaser.Scene {
     // ----- ambiente -----
     this.oscuridad = new Oscuridad(this);
     this.motas = new Motas(this);
+    this.ambiente = new Ambiente(this);
+    this.sylvaViva = new SylvaViva(this, this.jugadora, PROFUNDIDAD.sylva);
     this.particulas = new Particulas(this);
     this.burbujas = new Burbujas(this);
     this.puntero = { claro: 0, oscuro: 0, pista: 0 };   // qué pensamiento toca de cada grupo
@@ -332,6 +336,7 @@ export class GameScene extends Phaser.Scene {
     const bloqueada = this.congelada || this.recogiendo || (this.ui && (this.ui.dialogoActivo || this.ui.eleccionActiva));
 
     this.moverSylva(tiempo, dt, bloqueada);
+    this.animarSylva(tiempo, dt);
     this.vigilarCaida();
     this.actualizarSombra();
     this.actualizarBurbujas(dt, bloqueada);
@@ -456,6 +461,13 @@ export class GameScene extends Phaser.Scene {
       textura = 'sylva_quieta';
     }
     if (j.texture.key !== textura) j.setTexture(textura);
+    this.texturaActual = textura;
+  }
+
+  // Dibuja a Sylva con sus efectos de vida (respirar, estirarse, aplastarse) y su halo
+  animarSylva(tiempo, dt) {
+    const { oscuro } = this.ambienteEn(this.jugadora.x);
+    this.sylvaViva.update(dt, tiempo, this.texturaActual || 'sylva_quieta', this.miraDerecha, oscuro, this.estado.farol, this.recogiendo);
   }
 
   vigilarCaida() {
@@ -465,7 +477,7 @@ export class GameScene extends Phaser.Scene {
       j.setPosition(this.puntoSeguro.x, this.puntoSeguro.y);
       j.body.setVelocity(0, 0);
       this.sonido.regresar();
-      this.tweens.add({ targets: j, alpha: 0.2, duration: 120, yoyo: true, repeat: 3, onComplete: () => j.setAlpha(1) });
+      this.tweens.add({ targets: this.sylvaViva.vis, alpha: 0.2, duration: 120, yoyo: true, repeat: 3, onComplete: () => this.sylvaViva.vis.setAlpha(1) });
     }
   }
 
@@ -786,6 +798,7 @@ export class GameScene extends Phaser.Scene {
     this.fondo.update(cam, Math.max(oscuro, sereno), dt);
     const recogidos = this.recuerdos.filter((r) => r.recogido).length;
     this.motas.update(tiempo, dt, oscuro, sereno, cam.scrollX, recogidos / this.recuerdos.length);
+    this.ambiente.update(tiempo, cam, oscuro, sereno);
 
     // La viñeta se cierra con la oscuridad y al recordar, y se abre en las zonas serenas
     const tension = Math.max(oscuro * 0.8, this.recogiendo ? 0.6 : 0) * (1 - sereno * 0.6);

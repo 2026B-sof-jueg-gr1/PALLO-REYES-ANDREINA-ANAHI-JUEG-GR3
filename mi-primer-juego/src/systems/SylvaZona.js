@@ -9,6 +9,7 @@
 
 import { FISICA } from '../config.js';
 import { direccion, toqueCentro } from '../vinetas/comun.js';
+import { Elasticidad } from './SylvaViva.js';
 
 const MEDIO_ANCHO = 9;
 const ALTO = 40;
@@ -23,6 +24,7 @@ export function crearSylvaZona(escena, x, yPies, profundidad = 20) {
     bloqueada: false,
     limites: [20, 780],
     saltos: 0,
+    el: new Elasticidad(),
   };
 
   s.saltar = () => { s.buffer = FISICA.tiempoBufferSalto / 1000; };
@@ -96,7 +98,8 @@ export function crearSylvaZona(escena, x, yPies, profundidad = 20) {
     let tex = 'sylva_quieta';
     if (!s.suelo) tex = 'sylva_salto';
     else if (Math.abs(s.vx) > 20) tex = ['sylva_paso1', 'sylva_quieta', 'sylva_paso2', 'sylva_quieta'][Math.floor(s.fase) % 4];
-    s.spr.setTexture(tex).setPosition(s.x, s.y).setFlipX(!s.miraDer);
+    s.el.actualizar(dt, escena.time.now, s.suelo, s.vx, s.vy, false);
+    s.spr.setTexture(tex).setPosition(s.x, s.y).setFlipX(!s.miraDer).setScale(s.el.sx, s.el.sy).setRotation(s.el.rot);
   };
 
   s.colocar = (nx, ny) => { s.x = nx; s.y = ny; s.vx = 0; s.vy = 0; s.spr.setPosition(nx, ny); };

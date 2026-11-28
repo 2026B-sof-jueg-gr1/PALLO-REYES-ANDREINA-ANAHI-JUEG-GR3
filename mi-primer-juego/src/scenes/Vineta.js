@@ -46,6 +46,14 @@ export class VinetaScene extends Phaser.Scene {
     const marco = this.add.rectangle(ancho / 2, alto / 2, ancho - 14, alto - 14).setDepth(37);
     marco.setStrokeStyle(4, hex(PALETA.recuerdo.marco), 0.9);
 
+    // Polvo flotando en la luz y un leve parpadeo, como una película vieja
+    for (let i = 0; i < 26; i++) {
+      const p = this.add.circle(Phaser.Math.Between(0, ancho), Phaser.Math.Between(0, alto), Phaser.Math.Between(1, 2), 0xfff2d0, 0.5).setDepth(33).setBlendMode('ADD');
+      this.tweens.add({ targets: p, y: p.y - Phaser.Math.Between(30, 80), x: p.x + Phaser.Math.Between(-30, 30), alpha: 0.1, duration: Phaser.Math.Between(3000, 6000), yoyo: true, repeat: -1, delay: i * 120, ease: 'Sine.easeInOut' });
+    }
+    const parpadeo = this.add.rectangle(ancho / 2, alto / 2, ancho, alto, 0xfff2d0, 0).setDepth(35).setBlendMode('ADD');
+    this.time.addEvent({ delay: 420, loop: true, callback: () => parpadeo.setAlpha(Math.random() < 0.25 ? 0.05 : 0) });
+
     // Saltar: con Esc o tocando el botón
     this.input.keyboard.on('keydown-ESC', () => this.saltar());
     const boton = this.add
